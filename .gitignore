@@ -1,0 +1,10 @@
+node_modules/
+build/
+.env
+.DS_Store
+logs/
+storage/*
+!storage/.gitkeep
+tests/support/e2e/.output/
+.claude
+.superpowers

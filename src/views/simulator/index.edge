@@ -1,0 +1,616 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Simulator SATUSEHAT</title>
+  <link rel="icon" type="image/png" href="/public/icons/32/satusehat.png">
+  <link rel="stylesheet" href="/public/easyui/themes/default/easyui.css">
+  <link rel="stylesheet" href="/public/simulator.css">
+  <script src="/public/easyui/jquery.min.js"></script>
+  <script src="/public/easyui/jquery.easyui.min.js"></script>
+  <script src="/public/easyui/locale/easyui-lang-id.js"></script>
+  <script src="/public/common.js"></script>
+  <script src="/public/fields.js"></script>
+  <script src="/public/codes.js"></script>
+  <script src="/public/formGrid.js"></script>
+  <script src="/public/clinical.js"></script>
+  <script src="/public/mapping.js"></script>
+  <script src="/public/mappingView.js"></script>
+  <script src="/public/visitForm.js"></script>
+  <script src="/public/visitResult.js"></script>
+  <script src="/public/visitSend.js"></script>
+  <script src="/public/visitList.js"></script>
+  <script src="/public/history.js"></script>
+  <script src="/public/staging.js"></script>
+  <script src="/public/icd.js"></script>
+  <script src="/public/settings.js"></script>
+  <script src="/public/dicom.js"></script>
+</head>
+<body class="easyui-layout" data-satusehat-ready="{{ satusehat.ready }}" data-can-send="{{ satusehat.canSend }}" data-satusehat-name="{{ satusehat.environment === 'production' ? 'produksi' : 'staging' }}" data-icd-ready="{{ icdReady }}">
+  <div data-options="region:'north',border:false">
+    <div class="panel-header app-header">
+      <div class="panel-title"><img src="/public/icons/32/satusehat.png" alt="" width="20" height="20">Simulator SATUSEHAT</div>
+      <div class="connections">
+        <span class="{{ satusehat.ready ? 'icon-ok' : 'icon-off' }}" title="{{ !satusehat.ready ? `SATUSEHAT ${satusehat.environment === 'production' ? 'produksi' : 'staging'} belum diatur` : satusehat.environment === 'production' ? 'Server produksi, hanya untuk Get. Kirim dimatikan.' : 'Server staging, untuk Get dan Kirim' }}">SATUSEHAT<span class="state">: {{ satusehat.environment === "production" ? "Produksi (hanya baca)" : "Staging" }}{{ satusehat.ready ? "" : ", belum diatur" }}</span></span>
+        <a href="javascript:void(0)" id="btn_settings" class="easyui-linkbutton" data-options="iconCls:'icon-settings',plain:true">Pengaturan</a>
+      </div>
+    </div>
+  </div>
+
+  <div data-options="region:'center',border:false">
+    <div id="page_tabs" class="easyui-tabs" data-options="fit:true,border:false">
+
+      <div title="Simulasi Kunjungan" data-options="iconCls:'icon-visit'">
+        <div class="easyui-layout" id="visit_layout" data-options="fit:true">
+          <div data-options="region:'west',split:true,title:'Daftar Kunjungan'" style="width:30%">
+            <table id="visit_grid"></table>
+            <div id="visit_toolbar" class="toolbar">
+              <a href="javascript:void(0)" id="btn_visit_new" class="easyui-linkbutton" data-options="iconCls:'icon-add',plain:true">Kunjungan Baru</a>
+              <a href="javascript:void(0)" id="btn_visit_delete" class="easyui-linkbutton" data-options="iconCls:'icon-delete',plain:true,disabled:true" title="Menghapus kunjungan yang sedang dibuka dari daftar ini. Data di staging tidak ikut terhapus.">Hapus</a>
+              <span><input id="visit_period"></span>
+              <span id="visit_date_box" style="display:none"><input id="visit_date"></span>
+            </div>
+          </div>
+
+          <div data-options="region:'center',border:false">
+            <div id="main_tabs" class="easyui-tabs" data-options="fit:true,border:false">
+              <div title="Input" data-options="iconCls:'icon-input'">
+                <div id="form_empty" class="pane"></div>
+                <div id="form_body" style="display:none">
+                  <div id="input_tabs" class="easyui-tabs" data-options="fit:true,border:false,narrow:true">
+                      <div title="Pendaftaran">
+                        <div class="pane">
+                        <fieldset>
+                          <legend>Jenis pasien</legend>
+                          <p class="mapping">Encounter.class. Isian dan tab mengikuti pilihan ini; IGD punya tab Triase.</p>
+                          {{-- Radio EasyUI hanya saling mematikan di dalam form. --}}
+                          <form><div id="f_visitType"></div></form>
+                        </fieldset>
+                        <fieldset>
+                          <legend>Identitas</legend>
+                          <p class="mapping">Patient, Practitioner, dan Location. Saat dikirim diganti data uji.</p>
+                          <div class="fields">
+                            <div><input id="f_patientName"></div>
+                            <div><input id="f_patientIhsNumber"></div>
+                            <div><input id="f_doctorName"></div>
+                            <div><input id="f_practitionerId"></div>
+                            <div><input id="f_locationName"></div>
+                            <div><input id="f_locationId"></div>
+                          </div>
+                        </fieldset>
+                        <fieldset>
+                          <legend>Kunjungan</legend>
+                          <p class="mapping">Encounter, dikirim ulang (PUT) setiap statusnya berubah</p>
+                          <div class="fields">
+                            <div><input id="f_registrationNumber"></div>
+                            <div><input id="f_status"></div>
+                            <div><input id="f_arrivedAt"></div>
+                            <div data-for="igd"><input id="f_triagedAt"></div>
+                            <div><input id="f_inProgressAt"></div>
+                            <div data-for="igd"><input id="f_observationAt"></div>
+                            <div><input id="f_finishedAt"></div>
+                          </div>
+                        </fieldset>
+                        <fieldset>
+                          <legend>Layanan</legend>
+                          <p class="mapping">Encounter: serviceType, status pasien baru atau lama, dan HealthcareService. Boleh kosong.</p>
+                          <div class="fields">
+                            <div><input id="f_serviceType"></div>
+                            <div><input id="f_healthcareServiceId"></div>
+                            <div><input id="f_facilityNovelty"></div>
+                            <div><input id="f_specialtyNovelty"></div>
+                            <div><input id="f_episodeNovelty"></div>
+                          </div>
+                        </fieldset>
+                        <fieldset data-for="ranap">
+                          <legend>Rawat inap</legend>
+                          <p class="mapping">Encounter: kelas di location, asal di hospitalization.admitSource, surat perintah di basedOn</p>
+                          <div class="fields">
+                            <div><input id="f_serviceClass"></div>
+                            <div><input id="f_initialUpgradeClass"></div>
+                            <div><input id="f_admitSource"></div>
+                            <div><input id="f_admissionOrderId"></div>
+                            <div><input id="f_waitingLocationName"></div>
+                            <div><input id="f_waitingLocationId"></div>
+                          </div>
+                        </fieldset>
+                        <fieldset data-for="igd ranap">
+                          <legend>Pindah ruang</legend>
+                          <p class="mapping">Encounter.location, satu PUT per pindah. Lokasi awal diisi di Identitas.</p>
+                          <table id="g_moves"></table>
+                        </fieldset>
+                        <fieldset data-for="igd ranap">
+                          <legend>Dokter lain</legend>
+                          <p class="mapping">Encounter.participant, satu PUT per baris. Pengganti DPJP menutup dokter sebelumnya; rawat bersama tidak.</p>
+                          <table id="g_doctors"></table>
+                        </fieldset>
+                        <fieldset class="guide">
+                          <legend>Alur dan cara mengisi jam</legend>
+                          <table data-for="rajal">
+                            <thead>
+                              <tr><th>Tahap</th><th>Diisi dengan</th><th>Dikirim sebagai</th></tr>
+                            </thead>
+                            <tbody>
+                              <tr>
+                                <td>1. Jam datang</td>
+                                <td>Saat pasien didata petugas pendaftaran, atau konfirmasi hadir bila mendaftar online. Dari anjungan mandiri: saat bukti pendaftaran tercetak. Pasien belum bertemu dokter. <a href="#pmk30">[2]</a></td>
+                                <td>Status <code>arrived</code> dan awal kunjungan (<code>period.start</code>)</td>
+                              </tr>
+                              <tr>
+                                <td>2. Jam dilayani</td>
+                                <td>Saat pasien mulai diperiksa dokter, bukan saat dipanggil atau diukur tanda vitalnya. Selisihnya dengan jam datang adalah waktu tunggu; targetnya paling lama 60 menit untuk minimal 80% pasien. <a href="#panduan">[1]</a> <a href="#pmk30">[2]</a></td>
+                                <td>Status <code>in-progress</code>, lalu data anamnesis sampai resep</td>
+                              </tr>
+                              <tr>
+                                <td>3. Jam selesai</td>
+                                <td>Saat pasien selesai berkunjung ke fasyankes. <a href="#panduan">[1]</a></td>
+                                <td>Diagnosis, penyerahan obat, rencana pulang, dan Resume Medis, lalu status <code>finished</code></td>
+                              </tr>
+                            </tbody>
+                          </table>
+                          <table data-for="igd">
+                            <thead>
+                              <tr><th>Tahap</th><th>Diisi dengan</th><th>Dikirim sebagai</th></tr>
+                            </thead>
+                            <tbody>
+                              <tr><td>1. Jam datang</td><td>Saat pasien tiba di IGD.</td><td>Status <code>arrived</code>, kelas <code>EMER</code></td></tr>
+                              <tr><td>2. Jam triase</td><td>Saat petugas mulai menilai kegawatan. Isi tab Triase.</td><td>Status <code>triaged</code>, lalu Observation dan Procedure triase</td></tr>
+                              <tr><td>3. Jam dilayani</td><td>Saat dokter mulai menangani.</td><td>Status <code>in-progress</code>, lalu data anamnesis sampai pemberian obat</td></tr>
+                              <tr><td>4. Jam observasi</td><td>Saat pasien mulai diobservasi. Kosongkan bila tidak ada.</td><td>Kelas berubah menjadi <code>OBSENC</code></td></tr>
+                              <tr><td>5. Jam selesai</td><td>Saat pasien keluar IGD. Bila lanjut rawat inap: pilih tindak lanjut Rawat inap dan cara pulang Lainnya, dengan keterangan pindah ke ranap.</td><td>Diagnosis, surat perintah rawat inap, Dokumen Triase dan Resume Medis (Composition), lalu status <code>finished</code></td></tr>
+                            </tbody>
+                          </table>
+                          <table data-for="ranap">
+                            <thead>
+                              <tr><th>Tahap</th><th>Diisi dengan</th><th>Dikirim sebagai</th></tr>
+                            </thead>
+                            <tbody>
+                              <tr><td>1. Surat perintah</td><td>ID ServiceRequest rawat inap dari kunjungan rawat jalan atau IGD sebelumnya. Ada di Riwayat, langkah Surat perintah rawat inap.</td><td><code>Encounter.basedOn</code></td></tr>
+                              <tr><td>2. Jam menunggu</td><td>Saat pasien didaftarkan dan menunggu kamar. Kosongkan bila langsung masuk kamar.</td><td>Status <code>planned</code>, kelas <code>IMP</code></td></tr>
+                              <tr><td>3. Jam masuk kamar</td><td>Saat pasien menempati tempat tidur.</td><td>Status <code>in-progress</code> dan awal rawat inap, lalu data perawatan</td></tr>
+                              <tr><td>4. Pindah ruang</td><td>Setiap pindah kamar atau kelas, isi tabel Pindah ruang.</td><td>Lokasi lama ditutup, lokasi baru ditambahkan</td></tr>
+                              <tr><td>5. Jam pulang</td><td>Saat pasien meninggalkan ruang rawat.</td><td>Diagnosis, obat pulang, rencana pemulangan, dan Resume Medis, lalu status <code>finished</code></td></tr>
+                            </tbody>
+                          </table>
+                          <p>Isi jam memakai waktu setempat; aplikasi mengubahnya ke UTC seperti yang diminta SATUSEHAT. Jamnya harus urut dan tidak boleh sebelum 3 Juni 2014. <a href="#panduan">[1]</a></p>
+                          <p>Dasar, diperiksa 26 Desember 2026:</p>
+                          <ol>
+                            <li id="panduan"><a href="https://satusehat.kemkes.go.id/platform/docs/id/interoperability/rme-rawat-jalan/" target="_blank" rel="noopener noreferrer">Panduan Resume Medis Rawat Jalan</a> v7.0 dan <a href="https://satusehat.kemkes.go.id/platform/docs/id/fhir/resources/encounter/" target="_blank" rel="noopener noreferrer">resource Encounter</a>, SATUSEHAT Kemenkes. Tahap IGD dan rawat inap mengikuti contoh request resmi SATUSEHAT di Postman.</li>
+                            <li id="pmk30"><a href="https://peraturan.bpk.go.id/Details/245550/permenkes-no-30-tahun-2022" target="_blank" rel="noopener noreferrer">PMK 30 Tahun 2022</a>, indikator waktu tunggu rawat jalan.</li>
+                            <li><a href="https://peraturan.bpk.go.id/Details/245544/permenkes-no-24-tahun-2022" target="_blank" rel="noopener noreferrer">PMK 24 Tahun 2022</a> Pasal 16: catatan klinis dibuat setelah pelayanan, berurutan, dengan nama, waktu, dan tanda tangan pemberi pelayanan.</li>
+                            <li><a href="https://peraturan.bpk.go.id/Details/350851/permenkes-no-6-tahun-2026" target="_blank" rel="noopener noreferrer">PMK 6 Tahun 2026</a> Pasal 74: rumah sakit wajib mencatat dan melaporkan kegiatannya lewat sistem yang terintegrasi dengan Sistem Informasi Kesehatan Nasional. Berlaku sejak 12 Juni 2026.</li>
+                          </ol>
+                        </fieldset>
+                        </div>
+                      </div>
+                      <div title="Triase">
+                        <div class="pane">
+                        <fieldset>
+                          <legend>Kedatangan</legend>
+                          <p class="mapping">Observation, satu per isian</p>
+                          <div class="fields">
+                            <div><input id="f_arrivalTransport"></div>
+                            <div><input id="f_arrivalTransportNote"></div>
+                            <div><input id="f_referralLetter"></div>
+                            <div><input id="f_triageLevel"></div>
+                          </div>
+                        </fieldset>
+                        <fieldset>
+                          <legend>Penilaian ABCDE dan kategori</legend>
+                          <p class="mapping">Observation. Ditambah Procedure triase dan Composition Dokumen Triase IGD.</p>
+                          <div class="fields">
+                            <div class="wide"><input id="f_airway"></div>
+                            <div class="wide"><input id="f_breathing"></div>
+                            <div class="wide"><input id="f_circulation"></div>
+                            <div class="wide"><input id="f_disability"></div>
+                            <div class="wide"><input id="f_exposure"></div>
+                            <div><input id="f_triageCategory"></div>
+                          </div>
+                        </fieldset>
+                        <fieldset>
+                          <legend>Skrining</legend>
+                          <p class="mapping">Observation dan QuestionnaireResponse (batuk Q0008, gizi anak Q0014, dewasa Q0024, ibu hamil Q0025). Satu kelompok harus dijawab semua, atau dikosongkan semua. Gizi cukup satu kelompok.</p>
+                          <table id="g_screeningAnswers"></table>
+                          <div class="fields">
+                            <div><input id="f_nortonScore"></div>
+                            <div><input id="f_weightLoss"></div>
+                            <div><input id="f_nutritionScore"></div>
+                            <div><input id="f_nutritionRisk"></div>
+                          </div>
+                        </fieldset>
+                        </div>
+                      </div>
+                      <div title="Anamnesis">
+                        <div class="pane">
+                        <fieldset>
+                          <legend>Keluhan</legend>
+                          <p class="mapping">Condition, kode SNOMED CT. Jam anamnesis berlaku untuk seluruh tab ini; kosong mengikuti jam dilayani.</p>
+                          <div class="fields">
+                            <div><input id="f_anamnesisAt"></div>
+                          </div>
+                          <table id="g_complaints"></table>
+                        </fieldset>
+                        <fieldset>
+                          <legend>Riwayat penyakit</legend>
+                          <p class="mapping">Condition (pribadi) atau FamilyMemberHistory (keluarga), kode SNOMED CT</p>
+                          <table id="g_histories"></table>
+                        </fieldset>
+                        <fieldset>
+                          <legend>Alergi</legend>
+                          <p class="mapping">AllergyIntolerance, kode KFA atau SNOMED CT</p>
+                          <table id="g_allergies"></table>
+                        </fieldset>
+                        <fieldset>
+                          <legend>Riwayat pengobatan</legend>
+                          <p class="mapping">MedicationStatement, kode KFA</p>
+                          <table id="g_medicationHistories"></table>
+                        </fieldset>
+                        <fieldset>
+                          <legend>Perjalanan penyakit</legend>
+                          <p class="mapping">ClinicalImpression</p>
+                          <div class="fields">
+                            <div class="wide"><input id="f_illnessCourse"></div>
+                          </div>
+                        </fieldset>
+                        </div>
+                      </div>
+                      <div title="Pemeriksaan">
+                        <div class="pane">
+                        <fieldset>
+                          <legend>Tanda vital dan kesadaran</legend>
+                          <p class="mapping">Observation, satu per isian. Kode LOINC dan satuannya diisi otomatis. Jam periksa yang kosong mengikuti jam dilayani.</p>
+                          <div class="fields">
+                            <div><input id="f_physicalExamAt"></div>
+                            <div><input id="f_systolic"></div>
+                            <div><input id="f_diastolic"></div>
+                            <div><input id="f_heartRate"></div>
+                            <div><input id="f_respiratoryRate"></div>
+                            <div><input id="f_temperature"></div>
+                            <div><input id="f_consciousness"></div>
+                            <div><input id="f_height"></div>
+                            <div><input id="f_weight"></div>
+                            <div><input id="f_bodySurfaceArea"></div>
+                          </div>
+                        </fieldset>
+                        <fieldset>
+                          <legend>Head to toe</legend>
+                          <p class="mapping">Observation, satu per bagian tubuh. Kode LOINC diisi otomatis.</p>
+                          <table id="g_examFindings"></table>
+                        </fieldset>
+                        <fieldset>
+                          <legend>Nyeri</legend>
+                          <p class="mapping">Observation nyeri dan skalanya. Pada NIPS skornya dihitung dari enam penilaian.</p>
+                          <div class="fields">
+                            <div><input id="f_pain"></div>
+                            <div><input id="f_painScale"></div>
+                            <div class="pain-score"><input id="f_painScore"></div>
+                            <div><input id="f_painLocation"></div>
+                            <div><input id="f_painCause"></div>
+                            <div><input id="f_painFrequency"></div>
+                            <div><input id="f_painDuration"></div>
+                            <div><input id="f_painDurationUnit"></div>
+                            <div class="nips" style="display:none"><input id="f_nipsFace"></div>
+                            <div class="nips" style="display:none"><input id="f_nipsCry"></div>
+                            <div class="nips" style="display:none"><input id="f_nipsBreathing"></div>
+                            <div class="nips" style="display:none"><input id="f_nipsArms"></div>
+                            <div class="nips" style="display:none"><input id="f_nipsLegs"></div>
+                            <div class="nips" style="display:none"><input id="f_nipsArousal"></div>
+                          </div>
+                        </fieldset>
+                        <fieldset>
+                          <legend>Risiko jatuh</legend>
+                          <p class="mapping">Observation. Kategori risikonya ditentukan dari skor.</p>
+                          <div class="fields">
+                            <div><input id="f_fallScale"></div>
+                            <div><input id="f_fallScore"></div>
+                          </div>
+                        </fieldset>
+                        <fieldset>
+                          <legend>Pemeriksaan fungsional</legend>
+                          <p class="mapping">Observation: status psikologis, dan skor ADL untuk rawat inap</p>
+                          <div class="fields">
+                            <div><input id="f_psychological"></div>
+                            <div><input id="f_psychologicalNote"></div>
+                            <div data-for="ranap"><input id="f_adlScore"></div>
+                          </div>
+                        </fieldset>
+                        <fieldset>
+                          <legend>Rencana perawatan</legend>
+                          <p class="mapping">CarePlan, satu per isian</p>
+                          <div class="fields">
+                            <div class="wide"><input id="f_carePlan"></div>
+                            <div class="wide"><input id="f_medicalInstruction"></div>
+                          </div>
+                        </fieldset>
+                        <fieldset>
+                          <legend>Tujuan perawatan</legend>
+                          <p class="mapping">Goal. Perkembangannya dikirim ulang (PUT) saat kunjungan selesai.</p>
+                          <div class="fields">
+                            <div class="wide"><input id="f_goal"></div>
+                            <div><input id="f_goalAchievement"></div>
+                          </div>
+                          <table id="g_goalTargets"></table>
+                        </fieldset>
+                        <fieldset data-for="ranap">
+                          <legend>Kondisi harian</legend>
+                          <p class="mapping">Condition, kode SNOMED CT. Dikirim ulang (PUT) bila jam hilang diisi.</p>
+                          <table id="g_dailyConditions"></table>
+                        </fieldset>
+                        </div>
+                      </div>
+                      <div title="Laboratorium">
+                        <div class="pane">
+                        <fieldset>
+                          <legend>Persiapan pasien</legend>
+                          <p class="mapping">Procedure puasa, dirujuk di ServiceRequest.supportingInfo. Status puasa dipilih per permintaan.</p>
+                          <div class="fields">
+                            <div><input id="f_fastingStartedAt"></div>
+                          </div>
+                        </fieldset>
+                        <fieldset>
+                          <legend>Permintaan dan spesimen</legend>
+                          <p class="mapping">ServiceRequest, Specimen, dan DiagnosticReport, kode LOINC. Jam yang kosong mengikuti jam sebelumnya. Hasil keluar menjadi effectiveDateTime, hasil diterima unit pengirim menjadi issued.</p>
+                          <table id="g_labOrders"></table>
+                        </fieldset>
+                        <fieldset>
+                          <legend>Hasil</legend>
+                          <p class="mapping">Observation, satu per hasil, kode LOINC dan satuan UCUM</p>
+                          <table id="g_labResults"></table>
+                        </fieldset>
+                        </div>
+                      </div>
+                      <div title="Radiologi">
+                        <div class="pane">
+                        <fieldset>
+                          <legend>Pemeriksaan awal</legend>
+                          <p class="mapping">Observation (hamil), Procedure (puasa), dan AllergyIntolerance (kontras), dirujuk di ServiceRequest.supportingInfo</p>
+                          <div class="fields">
+                            <div><input id="f_pregnancy"></div>
+                            <div><input id="f_radiologyFasting"></div>
+                            <div><input id="f_radiologyFastingStartedAt"></div>
+                            <div><input id="f_contrastAllergy"></div>
+                            <div><input id="f_contrastAllergyName"></div>
+                            <div><input id="f_contrastAllergyCode"></div>
+                          </div>
+                        </fieldset>
+                        <fieldset>
+                          <legend>Permintaan dan hasil</legend>
+                          <p class="mapping">ServiceRequest, Observation, dan DiagnosticReport, kode LOINC. Gambarnya (ImagingStudy) dibuat DICOM Router: kirim dulu permintaannya tanpa hasil, lalu tekan Uji PACS.</p>
+                          <table id="g_radiologies"></table>
+                        </fieldset>
+                        </div>
+                      </div>
+                      <div title="Diagnosis">
+                        <div class="pane">
+                        <fieldset>
+                          <legend>Diagnosis</legend>
+                          <p class="mapping">Condition, kode ICD-10. Diagnosis kerja dan banding tidak masuk daftar diagnosis Encounter.</p>
+                          <div class="fields">
+                            <div><input id="f_diagnosedAt"></div>
+                          </div>
+                          <table id="g_diagnoses"></table>
+                        </fieldset>
+                        <fieldset>
+                          <legend>Rasional klinis</legend>
+                          <p class="mapping">ClinicalImpression, dirujuk oleh diagnosis. Hasil lab dan radiologi ikut dirujuk otomatis.</p>
+                          <div class="fields">
+                            <div class="wide"><input id="f_clinicalRationale"></div>
+                          </div>
+                        </fieldset>
+                        <fieldset>
+                          <legend>Penilaian risiko</legend>
+                          <p class="mapping">RiskAssessment, kode SNOMED CT</p>
+                          <div class="fields">
+                            <div><input id="f_riskType"></div>
+                            <div><input id="f_riskProbability"></div>
+                            <div><input id="f_riskOutcomeName"></div>
+                            <div><input id="f_riskOutcomeCode"></div>
+                            <div class="wide"><input id="f_riskMitigation"></div>
+                          </div>
+                        </fieldset>
+                        </div>
+                      </div>
+                      <div title="Tindakan">
+                        <div class="pane">
+                        <fieldset>
+                          <legend>Tindakan</legend>
+                          <p class="mapping">ServiceRequest dan Procedure, kode ICD-9-CM. Jam yang kosong mengikuti jam dilayani. Operasi yang punya laporan diisi di tab Operasi.</p>
+                          <table id="g_procedures"></table>
+                        </fieldset>
+                        <fieldset>
+                          <legend>Hasil EKG dan ekokardiografi</legend>
+                          <p class="mapping">Observation. Pilih dulu Jenis hasil pada tindakannya.</p>
+                          <table id="g_procedureResults"></table>
+                        </fieldset>
+                        <fieldset>
+                          <legend>Laporan tindakan</legend>
+                          <p class="mapping">Composition Laporan Tindakan, untuk tindakan yang bukan operasi. Bagian yang kosong tidak dikirim.</p>
+                          <div class="fields">
+                            <div><input id="f_procedureReportCode"></div>
+                          </div>
+                          <table id="g_procedureReport"></table>
+                        </fieldset>
+                        </div>
+                      </div>
+                      <div title="Operasi">
+                        <div class="pane">
+                        <fieldset>
+                          <legend>Tindakan operasi</legend>
+                          <p class="mapping">Procedure, kode ICD-9-CM. Bila ada operasi, wajib isi jam mulai, jam selesai, dan nama operasi. Bila tidak ada, kosongkan semua.</p>
+                          <div class="fields">
+                            <div><input id="f_surgeryStartedAt"></div>
+                            <div><input id="f_surgeryEndedAt"></div>
+                            <div><input id="f_surgeryCode"></div>
+                            <div><input id="f_surgeryName"></div>
+                            <div><input id="f_surgeryAnesthesia"></div>
+                            <div><input id="f_surgeryBloodLoss"></div>
+                          </div>
+                        </fieldset>
+                        <fieldset>
+                          <legend>Laporan operasi</legend>
+                          <p class="mapping">Composition Laporan Operasi, satu bagian per isian. Isian yang kosong tidak dikirim.</p>
+                          <div class="fields">
+                            <div><input id="f_surgeryPreDiagnosis"></div>
+                            <div><input id="f_surgeryPostDiagnosis"></div>
+                            <div><input id="f_surgeryPlanned"></div>
+                            <div><input id="f_surgeryIndication"></div>
+                            <div class="wide"><input id="f_surgeryDescription"></div>
+                            <div class="wide"><input id="f_surgeryFindings"></div>
+                            <div><input id="f_surgeryComplications"></div>
+                            <div><input id="f_surgerySpecimens"></div>
+                            <div><input id="f_surgeryFluids"></div>
+                            <div><input id="f_surgeryDrains"></div>
+                            <div><input id="f_surgeryImplants"></div>
+                            <div><input id="f_surgeryDisposition"></div>
+                            <div class="wide"><input id="f_surgeryPlan"></div>
+                          </div>
+                        </fieldset>
+                        <fieldset>
+                          <legend>Kode komplikasi dan temuan</legend>
+                          <p class="mapping">Condition, kode ICD-10. Boleh kosong bila hanya ada uraiannya.</p>
+                          <table id="g_surgeryConditions"></table>
+                        </fieldset>
+                        </div>
+                      </div>
+                      <div title="Farmasi">
+                        <div class="pane">
+                        <fieldset>
+                          <legend>Resep dan penyerahan obat</legend>
+                          <p class="mapping">MedicationRequest, dan MedicationDispense bila diserahkan. Kode KFA; obat yang diserahkan harus diawali 93. Jam ditulis kosong mengikuti jam dilayani; jam disiapkan dan diserahkan kosong mengikuti jam selesai.</p>
+                          <table id="g_prescriptions"></table>
+                        </fieldset>
+                        <fieldset>
+                          <legend>Obat racikan</legend>
+                          <p class="mapping">MedicationRequest, dan MedicationDispense bila diserahkan. Satu baris per racikan; jumlah adalah banyaknya sediaan jadi.</p>
+                          <table id="g_compounds"></table>
+                        </fieldset>
+                        <fieldset>
+                          <legend>Bahan racikan</legend>
+                          <p class="mapping">Medication.ingredient. Pada d.t.d. takaran ditulis per satu sediaan jadi dengan kode zat aktif (91); selain itu jumlah untuk seluruh racikan dengan kode 92 atau 93. Produk yang dipakai (93) wajib bila racikan diserahkan.</p>
+                          <table id="g_compoundIngredients"></table>
+                        </fieldset>
+                        <fieldset>
+                          <legend>Pengkajian resep</legend>
+                          <p class="mapping">QuestionnaireResponse Q0007. Diisi apoteker, sekali untuk semua resep.</p>
+                          <div class="fields">
+                            <div><input id="f_prescriptionReviewedAt"></div>
+                          </div>
+                          <table id="g_prescriptionReview"></table>
+                        </fieldset>
+                        <fieldset>
+                          <legend>Pemberian obat</legend>
+                          <p class="mapping">MedicationAdministration, untuk obat yang diberikan petugas selama dirawat</p>
+                          <table id="g_administrations"></table>
+                        </fieldset>
+                        </div>
+                      </div>
+                      <div title="Alkes">
+                        <div class="pane">
+                        <fieldset>
+                          <legend>Alat kesehatan</legend>
+                          <p class="mapping">Device dan DeviceRequest, ditambah DeviceDispense bila diserahkan dan DeviceUseStatement bila dipakai. Kode KFA produk diawali 83.</p>
+                          <table id="g_devices"></table>
+                        </fieldset>
+                        </div>
+                      </div>
+                      <div title="Diet">
+                        <div class="pane">
+                        <fieldset>
+                          <legend>Diet</legend>
+                          <p class="mapping">NutritionOrder, kode SNOMED CT. Zat gizi butuh jumlah dan satuan.</p>
+                          <div class="fields">
+                            <div><input id="f_dietIntent"></div>
+                            <div><input id="f_dietOrderedAt"></div>
+                          </div>
+                          <table id="g_dietItems"></table>
+                          <div class="fields">
+                            <div class="wide"><input id="f_dietInstruction"></div>
+                          </div>
+                        </fieldset>
+                        </div>
+                      </div>
+                      <div title="Pulang">
+                        <div class="pane">
+                        <fieldset>
+                          <legend>Kepulangan</legend>
+                          <p class="mapping">Encounter (cara pulang), Condition (kondisi), ClinicalImpression (prognosis), Procedure (edukasi)</p>
+                          <div class="fields">
+                            <div><input id="f_dischargeDisposition"></div>
+                            <div><input id="f_dischargeNote"></div>
+                            <div><input id="f_dischargeCondition"></div>
+                            <div><input id="f_prognosis"></div>
+                            <div><input id="f_educations"></div>
+                            <div class="wide"><input id="f_prognosisSummary"></div>
+                          </div>
+                        </fieldset>
+                        <fieldset>
+                          <legend>Rencana pemulangan</legend>
+                          <p class="mapping">Observation (kriteria) dan CarePlan</p>
+                          <div class="fields">
+                            <div><input id="f_dischargeCriteria"></div>
+                            <div class="wide"><input id="f_dischargePlan"></div>
+                          </div>
+                        </fieldset>
+                        <fieldset>
+                          <legend>Tindak lanjut</legend>
+                          <p class="mapping">ServiceRequest. Untuk rawat inap ditambah Surat Perintah Rawat Inap.</p>
+                          <div class="fields">
+                            <div><input id="f_followUp"></div>
+                            <div><input id="f_followUpDate"></div>
+                            <div class="wide"><input id="f_followUpInstruction"></div>
+                            <div><input id="f_ambulance"></div>
+                            <div class="wide"><input id="f_admissionOrder"></div>
+                            <div class="wide"><input id="f_admissionNote"></div>
+                          </div>
+                        </fieldset>
+                        <fieldset>
+                          <legend>Resume medis</legend>
+                          <p class="mapping">Composition. Disusun otomatis dari semua data yang sudah dikirim saat kunjungan selesai; perjalanan kunjungan boleh kosong.</p>
+                          <div class="fields">
+                            <div class="wide"><input id="f_hospitalCourse"></div>
+                          </div>
+                        </fieldset>
+                        </div>
+                      </div>
+                  </div>
+                </div>
+              </div>
+              <div title="Request" data-options="iconCls:'icon-request'">
+                <div class="pane" id="result"></div>
+              </div>
+            </div>
+          </div>
+
+          <div data-options="region:'south',border:false">
+            <div class="datagrid-toolbar bar">
+              <span class="bar-text" id="selected_visit">Belum ada kunjungan dipilih.</span>
+              <a href="javascript:void(0)" id="btn_check" class="easyui-linkbutton" data-options="iconCls:'icon-preview',disabled:true">Lihat Request</a>
+              <a href="javascript:void(0)" id="btn_send" class="easyui-linkbutton" data-options="iconCls:'icon-send',disabled:true">Kirim ke Staging</a>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div title="Data {{ satusehat.environment === 'production' ? 'Produksi' : 'Staging' }}" data-options="iconCls:'icon-staging'">
+        <div id="staging_tabs" class="easyui-tabs" data-options="fit:true,border:false">
+          <div title="Pasien" data-options="iconCls:'icon-patient'"><table id="staging_patient"></table></div>
+          <div title="Practitioner" data-options="iconCls:'icon-practitioner'"><table id="staging_practitioner"></table></div>
+          <div title="Location" data-options="iconCls:'icon-location'"><table id="staging_location"></table></div>
+          <div title="Obat" data-options="iconCls:'icon-medication'"><table id="staging_medication"></table></div>
+          <div title="Alkes" data-options="iconCls:'icon-device'"><table id="staging_device"></table></div>
+          <div title="Encounter" data-options="iconCls:'icon-encounter'"><table id="staging_encounter"></table></div>
+        </div>
+      </div>
+
+      <div title="Mapping Field" data-options="iconCls:'icon-mapping'">
+        <table id="mapping_grid"></table>
+      </div>
+
+      <div title="Riwayat" data-options="iconCls:'icon-history'">
+        <table id="history_grid"></table>
+      </div>
+    </div>
+  </div>
+</body>
+</html>

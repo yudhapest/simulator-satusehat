@@ -1,0 +1,510 @@
+/*
+ * Warna dan garis dari tema default EasyUI, kecuali JSON yang tampil seperti terminal.
+ * Berkas ini mengatur tulisan, jarak (kelipatan 4 piksel), tata letak, dan ikon.
+ */
+:root {
+  --font: "Segoe UI", system-ui, -apple-system, Roboto, Arial, sans-serif;
+  --mono: Menlo, Consolas, "Liberation Mono", monospace;
+}
+
+/* ---------- Tulisan ---------- */
+body {
+  margin: 0;
+}
+body,
+input,
+select,
+textarea,
+.textbox .textbox-text,
+.panel-body,
+.panel-title,
+.tabs-title,
+.l-btn-text,
+.textbox .textbox-prompt,
+.textbox-label,
+.combobox-item,
+.tree-title,
+.datebox-button a,
+.calendar-title span,
+.calendar table th,
+.calendar table td,
+.calendar-menu-month,
+.calendar-menu-year,
+.datagrid-cell,
+.datagrid-cell-group,
+.datagrid-cell-rownumber,
+.datagrid-header .datagrid-cell span,
+.pagination span,
+.pagination .pagination-num,
+.pagination .pagination-page-list,
+.pagination .pagination-info,
+.messager-body {
+  font-family: var(--font);
+  font-size: 11px;
+}
+.json,
+.fhir {
+  font-family: var(--mono);
+  font-size: 11px;
+  line-height: 1.5;
+}
+.datagrid-header .datagrid-cell span,
+.result-message {
+  font-weight: 600;
+}
+
+/* ---------- Ukuran dan jarak komponen ---------- */
+.panel-header {
+  padding: 4px 8px;
+}
+.panel-title {
+  height: 16px;
+  line-height: 16px;
+}
+.panel-header .panel-with-icon {
+  padding-left: 22px;
+}
+.l-btn-text {
+  line-height: 20px;
+}
+.l-btn-icon-left .l-btn-text:not(.l-btn-empty) {
+  margin: 0 8px 0 26px;
+}
+.l-btn-icon-left .l-btn-text:not(.l-btn-empty) + .l-btn-icon {
+  left: 6px;
+}
+.datagrid-header-row,
+.datagrid-row {
+  height: 24px;
+}
+.datagrid-cell,
+.datagrid-cell-group {
+  padding: 0 6px;
+}
+.datagrid-row-editing .datagrid-cell {
+  padding: 0;
+}
+.combobox-item {
+  padding: 3px 6px;
+}
+.textbox .textbox-text {
+  padding-left: 6px;
+  padding-right: 6px;
+}
+.textbox .textbox-prompt {
+  left: 4px;
+}
+.messager-body {
+  line-height: 1.5;
+}
+
+/* ---------- Tata letak ---------- */
+.app-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 4px 8px;
+}
+.app-header .panel-title {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  height: auto;
+  line-height: 20px;
+  font-size: 13px;
+  white-space: nowrap;
+}
+.connections {
+  display: flex;
+  gap: 16px;
+  white-space: nowrap;
+}
+.connections {
+  align-items: center;
+}
+.connections > span {
+  padding-left: 22px;
+  background-position: left center;
+  line-height: 20px;
+}
+.pane {
+  padding: 8px;
+}
+/* Pemberitahuan berhasil atau gagal di pojok kanan bawah. */
+.notice {
+  display: flex;
+  align-items: center;
+  max-height: 40vh;
+  overflow: auto;
+  line-height: 1.5;
+  overflow-wrap: anywhere;
+}
+.notice .messager-icon {
+  flex-shrink: 0;
+  float: none;
+  margin: 0 10px 0 0;
+}
+.messager-success {
+  background: url("icons/32/accept.png") no-repeat;
+}
+/* Keterangan di tengah area yang belum berisi. */
+.empty-state {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  box-sizing: border-box;
+  height: 100%;
+  padding: 16px;
+  color: #757575;
+  line-height: 1.5;
+  text-align: center;
+  white-space: normal;
+}
+.empty-state img {
+  width: 32px;
+  height: 32px;
+  margin-bottom: 4px;
+  filter: grayscale(1);
+  opacity: 0.5;
+}
+.empty-state strong {
+  color: #555;
+  font-size: 13px;
+  font-weight: 600;
+}
+.pane:has(> .empty-state) {
+  box-sizing: border-box;
+  height: 100%;
+  container-type: inline-size;
+}
+/* Di ponsel, sisa layar di samping daftar terlalu sempit untuk dibaca. */
+@container (max-width: 160px) {
+  .empty-state {
+    visibility: hidden;
+  }
+}
+.datagrid-empty:has(> .empty-state) {
+  bottom: 0;
+  height: auto;
+  pointer-events: none;
+}
+.toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+  padding: 4px 6px;
+}
+.bar {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 4px 8px;
+}
+.bar-text {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.bar .l-btn {
+  flex-shrink: 0;
+}
+fieldset {
+  min-width: 0;
+  margin: 0 0 8px;
+  padding: 4px 8px 8px;
+  border: 1px solid #95b8e7;
+}
+legend {
+  padding: 0 4px;
+  font-weight: 600;
+}
+/* Selalu dua kolom supaya isian yang berpasangan (nama dan ID) tetap sebaris. */
+#form_body {
+  height: 100%;
+}
+#form_body .pane {
+  container-type: inline-size;
+}
+.fields {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 6px 20px;
+  max-width: 960px;
+}
+.fields + .datagrid,
+.datagrid + .fields {
+  margin-top: 8px;
+}
+.fields .wide {
+  grid-column: 1 / -1;
+}
+@container (max-width: 560px) {
+  .fields {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+/* Field FHIR di bawah isian, sejajar dengan kotaknya. */
+.fhir {
+  margin: 2px 0 0 100px;
+  color: #666;
+  font-size: 10px;
+  line-height: 1.4;
+  overflow-wrap: anywhere;
+}
+.fhir-note {
+  color: #757575;
+  font-family: var(--font);
+}
+.pane p {
+  margin: 0 0 12px;
+  line-height: 1.5;
+}
+.pane .mapping {
+  margin-bottom: 8px;
+}
+.guide table {
+  width: 100%;
+  max-width: 960px;
+  margin-bottom: 12px;
+  border-collapse: collapse;
+}
+.guide th,
+.guide td {
+  padding: 6px 8px;
+  border: 1px solid #95b8e7;
+  line-height: 1.5;
+  text-align: left;
+  vertical-align: top;
+}
+.guide td:first-child {
+  white-space: nowrap;
+}
+.guide code {
+  font-family: var(--mono);
+  overflow-wrap: anywhere;
+}
+.guide p,
+.guide ol {
+  max-width: 960px;
+}
+.guide ol {
+  margin: 0;
+  padding-left: 20px;
+  line-height: 1.7;
+}
+.form-column {
+  display: grid;
+  gap: 8px;
+  max-width: 560px;
+}
+.steps {
+  margin: 0;
+  padding-left: 20px;
+}
+.steps > li {
+  margin-bottom: 12px;
+  line-height: 1.7;
+}
+.multiline {
+  white-space: pre-line;
+}
+/*
+ * EasyUI menghitung tinggi tabel tanpa baris hanya setinggi judulnya, sehingga pesannya tertutup.
+ * Isinya ikut ditinggikan supaya penggulir tabel yang lebar berada di bawah pesan.
+ */
+#form_body .datagrid-view:has(> .datagrid-empty) {
+  min-height: 134px;
+}
+#form_body .datagrid-view:has(> .datagrid-empty) .datagrid-body {
+  min-height: 110px;
+}
+#form_body .datagrid-empty {
+  bottom: 12px;
+}
+#form_body .datagrid-empty .empty-state {
+  gap: 2px;
+  padding: 4px 16px;
+}
+.problems {
+  margin: 0 0 12px;
+  padding-left: 20px;
+  line-height: 1.7;
+}
+.result > .panel {
+  margin-bottom: 8px;
+}
+/* EasyUI menghitung lebar panel dalam piksel; di sini cukup mengikuti wadahnya. */
+.result .panel,
+.result .panel-header,
+.result .panel-body {
+  box-sizing: border-box;
+  width: auto !important;
+}
+.step-message {
+  padding: 8px 12px;
+}
+/* Request dan Response: dua kotak terpisah yang selalu sama tinggi. */
+.exchange {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+  gap: 10px;
+  padding: 10px;
+}
+.exchange > .panel,
+.exchange .panel-body {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  min-width: 0;
+  min-height: 0;
+  margin: 0;
+}
+/* EasyUI menulis display:block di elemennya; tanpa flex, JSON terpotong dan tidak bisa digulir. */
+.exchange > .panel {
+  display: flex !important;
+  max-height: 460px;
+}
+.exchange .panel-header {
+  flex: none;
+}
+.json-url {
+  padding: 6px 12px;
+  border-width: 0 0 1px;
+  font-family: var(--mono);
+  overflow-wrap: anywhere;
+}
+.exchange .json-url {
+  flex: none;
+}
+.json {
+  margin: 0;
+  padding: 10px 12px;
+  overflow: auto;
+  background: #0c0c0c;
+  color: #33d17a;
+  color-scheme: dark;
+}
+.exchange .json {
+  flex: 1;
+  min-height: 0;
+}
+/* Lebar bawaan tombol dialog tidak cukup untuk dua kata. */
+.messager-button .l-btn {
+  width: auto !important;
+  min-width: 80px;
+}
+
+/* ---------- Layar sempit ---------- */
+@media (max-width: 600px) {
+  .connections .state,
+  .pagination .pagination-info {
+    display: none;
+  }
+  /* Tombol Pengaturan tinggal ikonnya. */
+  .connections {
+    gap: 8px;
+  }
+  .connections .l-btn-icon-left .l-btn-text:not(.l-btn-empty) {
+    width: 0;
+    margin-right: 0;
+    overflow: hidden;
+  }
+}
+
+/* ---------- Ikon FatCow, 32 piksel diperkecil supaya tajam di layar retina ---------- */
+[class*="icon-"]:is(.l-btn-icon, .tabs-icon, .panel-icon, .textbox-icon, .connections > span),
+.panel-tool a[class^="icon-"] {
+  background-repeat: no-repeat;
+  background-size: 16px 16px;
+}
+[class*="icon-"]:is(.l-btn-icon, .tabs-icon, .panel-icon, .textbox-icon),
+.panel-tool a[class^="icon-"] {
+  background-position: center;
+}
+.icon-visit {
+  background-image: url("icons/medical_record.png");
+}
+.icon-staging {
+  background-image: url("icons/server_database.png");
+}
+.icon-mapping {
+  background-image: url("icons/connect.png");
+}
+.icon-history {
+  background-image: url("icons/clock_history_frame.png");
+}
+.icon-input {
+  background-image: url("icons/application_form_edit.png");
+}
+.icon-request {
+  background-image: url("icons/page_find.png");
+}
+.icon-location {
+  background-image: url("icons/hospital.png");
+}
+.icon-practitioner {
+  background-image: url("icons/user_medical.png");
+}
+.icon-patient {
+  background-image: url("icons/user.png");
+}
+.icon-medication {
+  background-image: url("icons/pill.png");
+}
+.icon-encounter {
+  background-image: url("icons/medical_record.png");
+}
+.icon-device {
+  background-image: url("icons/stethoscope.png");
+}
+.icon-get {
+  background-image: url("icons/download.png");
+}
+.icon-preview {
+  background-image: url("icons/eye.png");
+}
+.icon-send {
+  background-image: url("icons/server_go.png");
+}
+.icon-copy {
+  background-image: url("icons/page_copy.png");
+}
+.icon-add {
+  background-image: url("icons/add.png");
+}
+.icon-delete {
+  background-image: url("icons/delete.png");
+}
+.icon-ok {
+  background-image: url("icons/accept.png");
+}
+.icon-error {
+  background-image: url("icons/exclamation.png");
+}
+.icon-search {
+  background-image: url("icons/magnifier.png");
+}
+.icon-clear {
+  background-image: url("icons/cancel.png");
+}
+.icon-off {
+  background-image: url("icons/error.png");
+}
+.icon-settings {
+  background-image: url("icons/cog.png");
+}
+.icon-connect {
+  background-image: url("icons/connect.png");
+}
+.icon-dicom {
+  background-image: url("icons/photo.png");
+}
+.icon-icd {
+  background-image: url("icons/book_open.png");
+}

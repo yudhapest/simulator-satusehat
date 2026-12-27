@@ -1,0 +1,69 @@
+{
+  "name": "simulator-satusehat",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Simulator SATUSEHAT Kemenkes: susun, periksa, dan kirim data FHIR R4 rawat jalan, IGD, dan rawat inap ke staging",
+  "keywords": [
+    "satusehat",
+    "satu-sehat",
+    "kemenkes",
+    "fhir",
+    "fhir-r4",
+    "hl7",
+    "simrs",
+    "rme",
+    "rekam-medis-elektronik",
+    "interoperability",
+    "bridging",
+    "simulator",
+    "indonesia"
+  ],
+  "type": "module",
+  "main": "build/server.mjs",
+  "engines": {
+    "node": ">=24"
+  },
+  "scripts": {
+    "dev": "tsx watch --include .env src/server.ts",
+    "build": "npm run typecheck && tsdown && cp -R src/views build/views",
+    "start": "node --enable-source-maps build/server.mjs",
+    "typecheck": "tsc --noEmit",
+    "lint": "eslint .",
+    "format": "prettier --write .",
+    "format:check": "prettier --check .",
+    "test": "npm run test:unit && npm run test:integration && npm run test:e2e",
+    "test:unit": "node --import tsx --import ./tests/support/guards/networkGuard.ts --import ./tests/support/env/testEnv.ts --test 'tests/unit/**/*.test.ts'",
+    "test:integration": "node --import tsx --import ./tests/support/guards/networkGuard.ts --import ./tests/support/env/testEnv.ts --test --test-concurrency=1 'tests/integration/**/*.test.ts'",
+    "screenshots": "node --import tsx --import ./tests/support/env/testEnv.ts tests/support/e2e/screenshots.ts",
+    "test:e2e": "playwright test -c tests/support/e2e/playwright.config.ts"
+  },
+  "dependencies": {
+    "@digitalmedika/satusehat": "file:vendor/digitalmedika-satusehat-0.11.0.tgz",
+    "@fastify/autoload": "^6.6.0",
+    "@fastify/helmet": "^13.2.1",
+    "@fastify/static": "^10.1.12",
+    "dayjs": "^1.11.23",
+    "dcmjs-dimse": "0.4.0",
+    "dotenv": "^18.0.10",
+    "edge.js": "^6.5.3",
+    "fastify": "^5.12.10",
+    "fastify-plugin": "^6.0.1",
+    "fastify-type-provider-zod": "^6.1.0",
+    "http-errors": "^2.0.1",
+    "pino-pretty": "^13.2.0",
+    "zod": "^4.6.7"
+  },
+  "devDependencies": {
+    "@eslint/js": "^10.0.1",
+    "@playwright/test": "^1.64.1",
+    "@types/http-errors": "^2.0.5",
+    "@types/node": "^24.19.5",
+    "eslint": "^10.17.0",
+    "globals": "^17.15.1",
+    "prettier": "^3.10.3",
+    "tsdown": "^0.23.13",
+    "tsx": "^4.23.16",
+    "typescript": "^6.0.3",
+    "typescript-eslint": "^8.77.0"
+  }
+}

@@ -1,0 +1,7 @@
+public/easyui/
+src/views/
+build/
+storage/
+vendor/
+package-lock.json
+*.md
