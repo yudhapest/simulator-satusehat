@@ -3,7 +3,7 @@
 **Coba integrasi SIMRS ke SATUSEHAT Kemenkes sebelum menulis kodenya.** Isi kunjungan rawat jalan, IGD, atau rawat inap
 di form, lihat request FHIR R4 yang dihasilkan, periksa kesalahannya, lalu kirim ke staging.
 
-Versi 1.0.0 · [Catatan perubahan](CHANGELOG.md) · [Menjalankan](#menjalankan) · [Isian kunjungan](docs/isian-kunjungan.md) · [Pertanyaan umum](#pertanyaan-umum)
+Versi 1.0.0 · [Catatan perubahan](CHANGELOG.md) · [Menjalankan](#menjalankan) · [Isian kunjungan](docs/isian-kunjungan.md) · [Pertanyaan umum](#pertanyaan-umum) · [Lisensi MIT](#lisensi)
 
 ![Form kunjungan Simulator SATUSEHAT dengan field FHIR Encounter di bawah setiap isian](docs/images/form-kunjungan.png)
 
@@ -261,8 +261,15 @@ Fastify, Zod, Edge.js, EasyUI, dan SQLite bawaan Node, dengan TypeScript. Reques
 - [ADR 0001: perbedaan dari blueprint](docs/developer/adr/0001-perbedaan-dari-blueprint.md)
 - [ADR 0002: pengiriman yang tahan putus](docs/developer/adr/0002-pengiriman-tahan-putus.md)
 
-## Lisensi pihak ketiga
+## Lisensi
 
-- Ikon: FatCow "Farm-Fresh Web Icons" (CC BY 3.0).
-- EasyUI di `public/easyui` memakai [lisensi freeware](public/easyui/license_freeware.txt): hanya untuk proyek nirlaba, dan
-  tidak boleh dipakai instansi pemerintah. Selain itu butuh lisensi komersial dari jeasyui.com.
+Kode project ini berlisensi [MIT](LICENSE): bebas dipakai, diubah, dan dibagikan, selama pemberitahuan hak ciptanya
+disertakan. Bagian pihak ketiga tetap memakai lisensinya sendiri:
+
+| Bagian | Lisensi |
+| :-- | :-- |
+| EasyUI di `public/easyui` | [Freeware](public/easyui/license_freeware.txt): hanya untuk proyek nirlaba, dan tidak boleh dipakai instansi pemerintah. Selain itu butuh lisensi komersial dari jeasyui.com |
+| Ikon FatCow "Farm-Fresh Web Icons" di `public/icons` | [CC BY 3.0](https://creativecommons.org/licenses/by/3.0/) |
+| SDK `@digitalmedika/satusehat` di `vendor/` | MIT |
+
+SATUSEHAT adalah milik Kementerian Kesehatan. Namanya dipakai di sini hanya untuk menyebut layanan yang dituju.

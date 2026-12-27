@@ -4,7 +4,7 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Simulator SATUSEHAT</title>
-  <link rel="icon" type="image/png" href="/public/icons/32/satusehat.png">
+  <link rel="icon" type="image/svg+xml" href="/public/icons/logo.svg">
   <link rel="stylesheet" href="/public/easyui/themes/default/easyui.css">
   <link rel="stylesheet" href="/public/simulator.css">
   <script src="/public/easyui/jquery.min.js"></script>
@@ -30,7 +30,7 @@
 <body class="easyui-layout" data-satusehat-ready="{{ satusehat.ready }}" data-can-send="{{ satusehat.canSend }}" data-satusehat-name="{{ satusehat.environment === 'production' ? 'produksi' : 'staging' }}" data-icd-ready="{{ icdReady }}">
   <div data-options="region:'north',border:false">
     <div class="panel-header app-header">
-      <div class="panel-title"><img src="/public/icons/32/satusehat.png" alt="" width="20" height="20">Simulator SATUSEHAT</div>
+      <div class="panel-title"><img src="/public/icons/logo.svg" alt="" width="20" height="20">Simulator SATUSEHAT</div>
       <div class="connections">
         <span class="{{ satusehat.ready ? 'icon-ok' : 'icon-off' }}" title="{{ !satusehat.ready ? `SATUSEHAT ${satusehat.environment === 'production' ? 'produksi' : 'staging'} belum diatur` : satusehat.environment === 'production' ? 'Server produksi, hanya untuk Get. Kirim dimatikan.' : 'Server staging, untuk Get dan Kirim' }}">SATUSEHAT<span class="state">: {{ satusehat.environment === "production" ? "Produksi (hanya baca)" : "Staging" }}{{ satusehat.ready ? "" : ", belum diatur" }}</span></span>
         <a href="javascript:void(0)" id="btn_settings" class="easyui-linkbutton" data-options="iconCls:'icon-settings',plain:true">Pengaturan</a>

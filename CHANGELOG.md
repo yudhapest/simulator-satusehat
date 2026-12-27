@@ -15,3 +15,4 @@ Versi pertama.
 - **Get**: pasien, dokter, lokasi, Encounter, obat, dan alkes dari SATUSEHAT.
 - ICD-10 resmi dari WHO ICD API.
 - **Uji PACS** lewat DICOM Router.
+- Lisensi MIT, dengan ikon aplikasi buatan sendiri.

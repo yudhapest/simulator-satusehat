@@ -18,6 +18,7 @@
     "simulator",
     "indonesia"
   ],
+  "license": "MIT",
   "type": "module",
   "main": "build/server.mjs",
   "engines": {
